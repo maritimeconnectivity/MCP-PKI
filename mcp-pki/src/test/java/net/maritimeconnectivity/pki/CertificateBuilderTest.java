@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
 import java.security.KeyPair;
+import java.security.Provider;
+import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
 import java.util.Calendar;
 import java.util.Date;
@@ -31,6 +33,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -261,6 +264,15 @@ class CertificateBuilderTest {
     void generateSerialNumber() {
         BigInteger sn = cb.generateSerialNumber(null);
         assertNotNull(sn);
+    }
+
+    @Test
+    void serialNumberRandomFallsBackWhenProviderHasNoSecureRandom() {
+        Provider provider = new Provider("NoSecureRandom", "1.0", "A provider without any services") {
+        };
+        SecureRandom secureRandom = cb.getSerialNumberRandom(provider);
+        assertNotNull(secureRandom);
+        assertNotEquals(PKIConstants.PKCS11, secureRandom.getAlgorithm());
     }
 
 }
