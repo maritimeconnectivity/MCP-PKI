@@ -54,6 +54,7 @@ import java.security.KeyStore;
 import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
 import java.security.PrivateKey;
+import java.security.Provider;
 import java.security.PublicKey;
 import java.security.SecureRandom;
 import java.security.cert.Certificate;
@@ -323,13 +324,25 @@ public class CertificateBuilder {
         BigInteger maxValue = new BigInteger("730750818665451459101842416358141509827966271487");
         BigInteger minValue = BigInteger.ONE;
         if (pkiConfiguration instanceof P11PKIConfiguration p11PKIConfiguration) {
-            try {
-                return BigIntegers.createRandomInRange(minValue, maxValue, SecureRandom.getInstance(PKIConstants.PKCS11, p11PKIConfiguration.getProvider()));
-            } catch (NoSuchAlgorithmException e) {
-                throw new PKIRuntimeException(e.getMessage(), e);
-            }
+            return BigIntegers.createRandomInRange(minValue, maxValue, getSerialNumberRandom(p11PKIConfiguration.getProvider()));
         }
         return BigIntegers.createRandomInRange(minValue, maxValue, random);
+    }
+
+    /**
+     * Returns the SecureRandom of the given PKCS#11 provider, or the default one if the provider offers none.
+     * SunPKCS11 registers no SecureRandom for tokens that support 32 sessions or fewer, e.g. a YubiKey.
+     *
+     * @param provider a PKCS#11 provider
+     * @return the SecureRandom to use for generating serial numbers
+     */
+    SecureRandom getSerialNumberRandom(Provider provider) {
+        try {
+            return SecureRandom.getInstance(PKIConstants.PKCS11, provider);
+        } catch (NoSuchAlgorithmException e) {
+            log.warn("PKCS#11 provider {} offers no SecureRandom, using the default one for the serial number", provider.getName());
+            return random;
+        }
     }
 
     /**
