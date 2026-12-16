@@ -19,7 +19,7 @@
         <junit-jupiter.version>5.10.3</junit-jupiter.version>
         <maven-javadoc-plugin.version>3.11.2</maven-javadoc-plugin.version>
         <maven-gpg-plugin.version>3.2.7</maven-gpg-plugin.version>
-        <central-publishing-plugin.version>0.11.0</central-publishing-plugin.version>
+        <central-publishing-plugin.version>0.12.0</central-publishing-plugin.version>
         <skip.signing>true</skip.signing>
         <verbose.delombok>false</verbose.delombok>
     </properties>
